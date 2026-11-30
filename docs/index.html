@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ENSIM Trader | Hend Zormati</title>
-<link rel="stylesheet" href="trader.css?v=historique">
-<script src="trader.js?v=historique" defer></script>
+<link rel="stylesheet" href="trader.css?v=seuil-adaptatif">
+<script src="trader.js?v=taille-50" defer></script>
 </head>
 <body>
 <main>
@@ -24,8 +24,8 @@
 <section class="panel">
   <h2>Recommandation par produit</h2>
   <p id="holding-state" aria-live="polite"></p>
-  <p>Le signal compare deux moyennes de trois ticks. Seuil de 2 %, maximum de 10 unités. Les achats les plus forts sont prioritaires et partagent la trésorerie au-dessus de la réserve. Les ventes sont limitées au stock réel.</p>
-  <div class="scroller"><table><thead><tr><th>Produit</th><th>Dernier prix</th><th>Stock</th><th>Variation du signal</th><th>Action proposée</th><th>Justification</th></tr></thead><tbody id="signals"></tbody></table></div>
+  <p>Retour à la moyenne : achat sous la moyenne de 12 ticks et vente au-dessus, avec un seuil de 0,5 % à 3 % selon les mouvements récents. Quantité doublée par rapport au signal brut. Maximum de 50 unités par produit et par tick, réserve de trésorerie de 50 et plancher de stock de 700 par produit.</p>
+  <div class="scroller"><table><thead><tr><th>Produit</th><th>Dernier prix</th><th>Stock</th><th>Variation du signal</th><th>Seuil</th><th>Action proposée</th><th>Gain si retour à la moyenne</th><th>Justification</th></tr></thead><tbody id="signals"></tbody></table></div>
 </section>
 <section class="panel" id="market-panel" hidden>
   <h2>Tendance des prix</h2>
@@ -34,8 +34,8 @@
     <label>Produit<select id="product"></select></label>
     <label>Période<select id="window"><option value="30">30 derniers ticks</option><option value="90">90 derniers ticks</option><option value="0">Tout l’historique</option></select></label>
   </div>
-  <canvas id="trend" role="img" aria-label="Prix observés et moyenne mobile sur trois ticks"></canvas>
-  <ul class="legend"><li><span class="raw-dot"></span>Prix observés</li><li><span class="average-dot"></span>Moyenne mobile sur trois ticks</li></ul>
+  <canvas id="trend" role="img" aria-label="Prix observés et moyenne mobile sur 12 ticks"></canvas>
+  <ul class="legend"><li><span class="raw-dot"></span>Prix observés</li><li><span class="average-dot"></span>Moyenne mobile sur 12 ticks</li></ul>
 </section>
 <section class="panel">
   <h2>Historique des décisions publiées</h2>

@@ -1,6 +1,8 @@
 const MARKET_URL = "https://raw.githubusercontent.com/exofri/ensim-trade-center/main/docs/data/market.json";
 const HOLDINGS_URL = "https://raw.githubusercontent.com/exofri/ensim-trade-center/main/traders/hendzormati/holdings.json";
 const RESERVE = 50;
+const ORDER_MULTIPLIER = 2;
+const MAX_ORDER_SIGNAL = 0.50;
 const byId = (id) => document.getElementById(id);
 const number = (value) => value.toFixed(2);
 const pct = (value) => value == null ? "—" : `${(value * 100).toFixed(2)}%`;
@@ -11,19 +13,16 @@ async function fetchFeed(url) {
   return response.json();
 }
 
-function momentum(history, product, end) {
-  if (end < 5) return { change: null, signal: 0, reason: "Need six price ticks" };
-  const values = history.slice(end - 5, end + 1).map((tick) => tick[product]);
-  const previous = (values[0] + values[1] + values[2]) / 3;
-  const recent = (values[3] + values[4] + values[5]) / 3;
-  if (previous <= 0) return { change: null, signal: 0, reason: "Invalid reference price" };
-  const change = (recent - previous) / previous;
-  if (Math.abs(change) < 0.02) return { change, signal: 0, reason: "Change below 2%" };
-  return {
-    change,
-    signal: Math.max(-0.10, Math.min(0.10, change)),
-    reason: change > 0 ? "Recent average rose at least 2%" : "Recent average fell at least 2%",
-  };
+function meanReversion(history, product, end) {
+  if (end < 23) return { change: null, signal: 0, gap: 0, threshold: null };
+  const prices = history.slice(end - 23, end + 1).map(tick => tick[product]);
+  const average = prices.slice(-12).reduce((sum, price) => sum + price, 0) / 12;
+  const gap = average - prices.at(-1);
+  const change = -gap / average;
+  const noise = prices.slice(1).reduce((sum, price, i) => sum + Math.abs(price / prices[i] - 1), 0) / 23;
+  const threshold = Math.max(0.005, Math.min(0.03, noise));
+  const signal = Math.abs(change) < threshold ? 0 : Math.max(-MAX_ORDER_SIGNAL, Math.min(MAX_ORDER_SIGNAL, -ORDER_MULTIPLIER * change));
+  return { change, signal, gap, threshold };
 }
 
 function fillTable(id, rows) {
@@ -38,27 +37,30 @@ function fillTable(id, rows) {
 function showSignals(holdings) {
   const { products, history } = market;
   const latest = history.at(-1);
-  const signals = products.map(product => ({product, ...momentum(history, product, history.length - 1)}));
-  signals.sort((a, b) => b.signal - a.signal);
+  const signals = products.map(product => ({product, ...meanReversion(history, product, history.length - 1)}));
   let budget = Math.max(0, holdings.money - RESERVE);
+  const potential = ({product, signal, gap}) => signal > 0
+    ? Math.min(Math.floor(signal * 1000), Math.floor(budget * 10 / latest[product])) * gap / 10
+    : 0;
+  signals.sort((a, b) => potential(b) - potential(a));
   let value = holdings.money;
-  const rows = signals.map(({product, change, signal}) => {
+  const rows = signals.map(({product, change, signal, gap, threshold}) => {
     const price = latest[product];
     const stock = holdings.products[product];
     value += price * stock;
     const requested = Math.floor(Math.abs(signal) * 1000);
-    const limit = signal > 0 ? Math.floor(budget * 10 / price) : Math.floor(stock * 10);
+    const limit = signal > 0 ? Math.floor(budget * 10 / price) : Math.floor(Math.max(0, stock - 700) * 10);
     const amount = Math.min(requested, limit);
     if (signal > 0) budget = Math.max(0, budget - amount * price / 10);
     const order = amount ? `${signal > 0 ? "Acheter" : "Vendre"} ${(amount / 10).toFixed(1)}` : "Conserver";
     const reason = change == null ? "Historique insuffisant"
-      : !signal ? "Variation inférieure à 2 %"
-      : `${signal > 0 ? "Hausse" : "Baisse"} de la moyenne sur 3 ticks`;
-    const constraint = amount < requested ? (signal > 0 ? " · Budget disponible" : " · Stock disponible") : "";
-    return {product, amount, cells: [product, number(price), number(stock), pct(change), order, reason + constraint]};
+      : !signal ? "Écart inférieur au seuil du produit"
+      : `Prix ${signal > 0 ? "sous" : "au-dessus de"} la moyenne sur 12 ticks`;
+    const constraint = amount < requested ? (signal > 0 ? " · Budget disponible" : " · Plancher de stock de 700") : "";
+    return {product, amount, cells: [product, number(price), number(stock), pct(change), pct(threshold), order, signal > 0 && amount ? number(amount * gap / 10) : "—", reason + constraint]};
   });
   fillTable("signals", rows.map(row => row.cells));
-  const actions = rows.filter(row => row.amount).map(row => `${row.product} · ${row.cells[4]}`);
+  const actions = rows.filter(row => row.amount).map(row => `${row.product} · ${row.cells[5]}`);
   byId("action").textContent = actions.join(" / ") || "Conserver les positions";
   byId("cash-kpi").textContent = number(holdings.money);
   byId("value-kpi").textContent = number(value);
@@ -122,7 +124,7 @@ function showTrend() {
   const prices = visible.map((tick) => tick[product]);
   const average = visible.map((_, offset) => {
     const i = start + offset;
-    const ticks = history.slice(Math.max(0, i - 2), i + 1);
+    const ticks = history.slice(Math.max(0, i - 11), i + 1);
     return ticks.reduce((sum, tick) => sum + tick[product], 0) / ticks.length;
   });
   const change = prices.at(-1) / prices[0] - 1;

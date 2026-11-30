@@ -7,6 +7,9 @@ MARKET_URL = "https://raw.githubusercontent.com/exofri/ensim-trade-center/refs/h
 HOLDINGS_URL = "https://raw.githubusercontent.com/exofri/ensim-trade-center/refs/heads/main/traders/hendzormati/holdings.json"
 #https://raw.githubusercontent.com/exofri/ensim-trade-center/refs/heads/main/traders/hendzormati/holdings.json
 
+ORDER_MULTIPLIER = 2
+MAX_ORDER_SIGNAL = 0.50
+MIN_STOCK_RESERVE = 700
 MIN_MONEY_RESERVE = 50 # never let a buy signal spend below this much money
 
 def fetch_json(url):
@@ -14,21 +17,24 @@ def fetch_json(url):
     resp.raise_for_status()
     return resp.json()
 
+def analyze_prices(prices):
+    recent = prices[-24:]
+    if len(recent) < 24:
+        return 0.0, 0.0
+    if any(not math.isfinite(price) or price <= 0 for price in recent):
+        raise ValueError("Invalid recent prices")
+
+    average = sum(recent[-12:]) / 12
+    gap = average - recent[-1]
+    noise = sum(abs(current / previous - 1) for previous, current in zip(recent, recent[1:])) / 23
+    threshold = max(0.005, min(0.03, noise))
+    relative_gap = gap / average
+    signal = 0.0 if abs(relative_gap) < threshold else max(-MAX_ORDER_SIGNAL, min(MAX_ORDER_SIGNAL, ORDER_MULTIPLIER * relative_gap))
+    return signal, gap
+
+
 def compute_signal(prices):
-    # Compare two consecutive three-tick averages to smooth single-tick noise.
-    if len(prices) < 6:
-        return 0.0
-
-    previous = sum(prices[-6:-3]) / 3
-    recent = sum(prices[-3:]) / 3
-    if previous <= 0:
-        return 0.0
-
-    change = (recent - previous) / previous
-    # Ignore small changes and cap the requested trade at 10 units.
-    if abs(change) < 0.02:
-        return 0.0
-    return max(-0.10, min(0.10, change))
+    return analyze_prices(prices)[0]
 
 
 def main():
@@ -58,20 +64,30 @@ def main():
         not math.isfinite(inventory[p]) or inventory[p] < 0 for p in products
     ):
         raise ValueError("Invalid holdings")
-    signals = {p: compute_signal([row[p] for row in history]) for p in products}
+    analyses = {p: analyze_prices([row[p] for row in history]) for p in products}
     decision = dict.fromkeys(products, 0.0)
     budget = max(0, cash - MIN_MONEY_RESERVE)
-    for p in sorted(products, key=signals.get, reverse=True):
-        price = history[-1][p]
-        if not math.isfinite(price) or price <= 0:
-            raise ValueError(f"Invalid price for {p}")
-        requested = math.floor(abs(signals[p]) * 1000)
-        if signals[p] > 0:
+    prices = {p: history[-1][p] for p in products}
+    if any(not math.isfinite(price) or price <= 0 for price in prices.values()):
+        raise ValueError("Invalid latest price")
+
+    def buy_potential(product):
+        signal, gap = analyses[product]
+        if signal <= 0:
+            return 0.0
+        tenths = min(math.floor(signal * 1000), math.floor(budget * 10 / prices[product]))
+        return tenths * gap / 10
+
+    for p in sorted(products, key=buy_potential, reverse=True):
+        price = prices[p]
+        signal, _ = analyses[p]
+        requested = math.floor(abs(signal) * 1000)
+        if signal > 0:
             tenths = min(requested, math.floor(budget * 10 / price))
             budget = max(0, budget - tenths * price / 10)
             decision[p] = tenths / 1000
-        elif signals[p] < 0:
-            decision[p] = -min(requested, math.floor(inventory[p] * 10)) / 1000
+        elif signal < 0:
+            decision[p] = -min(requested, math.floor(max(0, inventory[p] - MIN_STOCK_RESERVE) * 10)) / 1000
 
     decision["updated_at"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
     records.append({
