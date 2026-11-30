@@ -7,5 +7,104 @@
       "B": 0.0,
       "C": -0.088
     }
+  },
+  {
+    "published_at": "2026-11-26T22:57:48Z",
+    "market_tick": 385,
+    "signals": {
+      "A": 0.054,
+      "B": 0.0,
+      "C": -0.1
+    }
+  },
+  {
+    "published_at": "2026-11-27T04:48:55Z",
+    "market_tick": 386,
+    "signals": {
+      "A": 0.062,
+      "B": 0.0,
+      "C": -0.1
+    }
+  },
+  {
+    "published_at": "2026-11-27T22:50:35Z",
+    "market_tick": 387,
+    "signals": {
+      "A": 0.081,
+      "B": 0.0,
+      "C": -0.1
+    }
+  },
+  {
+    "published_at": "2026-11-28T04:21:17Z",
+    "market_tick": 388,
+    "signals": {
+      "A": 0.065,
+      "B": 0.0,
+      "C": -0.1
+    }
+  },
+  {
+    "published_at": "2026-11-28T13:18:24Z",
+    "market_tick": 389,
+    "signals": {
+      "A": 0.055,
+      "B": 0.0,
+      "C": -0.1
+    }
+  },
+  {
+    "published_at": "2026-11-28T21:02:26Z",
+    "market_tick": 390,
+    "signals": {
+      "A": 0.03,
+      "B": 0.0,
+      "C": -0.1
+    }
+  },
+  {
+    "published_at": "2026-11-29T01:57:58Z",
+    "market_tick": 391,
+    "signals": {
+      "A": 0.032,
+      "B": 0.0,
+      "C": -0.1
+    }
+  },
+  {
+    "published_at": "2026-11-29T09:54:42Z",
+    "market_tick": 392,
+    "signals": {
+      "A": 0.029,
+      "B": 0.0,
+      "C": -0.1
+    }
+  },
+  {
+    "published_at": "2026-11-29T18:25:20Z",
+    "market_tick": 393,
+    "signals": {
+      "A": 0.025,
+      "B": 0.0,
+      "C": -0.055
+    }
+  },
+  {
+    "published_at": "2026-11-30T00:35:15Z",
+    "market_tick": 394,
+    "signals": {
+      "A": 0.0,
+      "B": 0.0,
+      "C": 0.0
+    }
+  },
+  {
+    "published_at": "2026-11-30T08:56:49Z",
+    "market_tick": 395,
+    "signals": {
+      "A": 0.0,
+      "B": 0.026,
+      "C": 0.071
+    }
   }
 ]
