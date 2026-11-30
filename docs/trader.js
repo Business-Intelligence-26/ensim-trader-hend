@@ -2,7 +2,7 @@ const MARKET_URL = "https://raw.githubusercontent.com/exofri/ensim-trade-center/
 const HOLDINGS_URL = "https://raw.githubusercontent.com/exofri/ensim-trade-center/main/traders/hendzormati/holdings.json";
 const RESERVE = 50;
 const ORDER_MULTIPLIER = 2;
-const MAX_ORDER_SIGNAL = 0.50;
+const MARKET_MAX_SIGNAL = 1.0;
 const byId = (id) => document.getElementById(id);
 const number = (value) => value.toFixed(2);
 const pct = (value) => value == null ? "—" : `${(value * 100).toFixed(2)}%`;
@@ -21,7 +21,7 @@ function meanReversion(history, product, end) {
   const change = -gap / average;
   const noise = prices.slice(1).reduce((sum, price, i) => sum + Math.abs(price / prices[i] - 1), 0) / 23;
   const threshold = Math.max(0.005, Math.min(0.03, noise));
-  const signal = Math.abs(change) < threshold ? 0 : Math.max(-MAX_ORDER_SIGNAL, Math.min(MAX_ORDER_SIGNAL, -ORDER_MULTIPLIER * change));
+  const signal = Math.abs(change) < threshold ? 0 : Math.max(-MARKET_MAX_SIGNAL, Math.min(MARKET_MAX_SIGNAL, -ORDER_MULTIPLIER * change));
   return { change, signal, gap, threshold };
 }
 

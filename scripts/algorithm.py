@@ -8,7 +8,7 @@ HOLDINGS_URL = "https://raw.githubusercontent.com/exofri/ensim-trade-center/refs
 #https://raw.githubusercontent.com/exofri/ensim-trade-center/refs/heads/main/traders/hendzormati/holdings.json
 
 ORDER_MULTIPLIER = 2
-MAX_ORDER_SIGNAL = 0.50
+MARKET_MAX_SIGNAL = 1.0
 MIN_STOCK_RESERVE = 700
 MIN_MONEY_RESERVE = 50 # never let a buy signal spend below this much money
 
@@ -29,7 +29,7 @@ def analyze_prices(prices):
     noise = sum(abs(current / previous - 1) for previous, current in zip(recent, recent[1:])) / 23
     threshold = max(0.005, min(0.03, noise))
     relative_gap = gap / average
-    signal = 0.0 if abs(relative_gap) < threshold else max(-MAX_ORDER_SIGNAL, min(MAX_ORDER_SIGNAL, ORDER_MULTIPLIER * relative_gap))
+    signal = 0.0 if abs(relative_gap) < threshold else max(-MARKET_MAX_SIGNAL, min(MARKET_MAX_SIGNAL, ORDER_MULTIPLIER * relative_gap))
     return signal, gap
 
 

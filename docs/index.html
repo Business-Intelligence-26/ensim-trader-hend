@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ENSIM Trader | Hend Zormati</title>
 <link rel="stylesheet" href="trader.css?v=seuil-adaptatif">
-<script src="trader.js?v=taille-50" defer></script>
+<script src="trader.js?v=limite-marche" defer></script>
 </head>
 <body>
 <main>
@@ -24,7 +24,7 @@
 <section class="panel">
   <h2>Recommandation par produit</h2>
   <p id="holding-state" aria-live="polite"></p>
-  <p>Retour à la moyenne : achat sous la moyenne de 12 ticks et vente au-dessus, avec un seuil de 0,5 % à 3 % selon les mouvements récents. Quantité doublée par rapport au signal brut. Maximum de 50 unités par produit et par tick, réserve de trésorerie de 50 et plancher de stock de 700 par produit.</p>
+  <p>Retour à la moyenne : achat sous la moyenne de 12 ticks et vente au-dessus, avec un seuil de 0,5 % à 3 % selon les mouvements récents. Quantité doublée par rapport au signal brut. Limite du marché de 100 unités par produit et par tick, réserve de trésorerie de 50 et plancher de stock de 700 par produit.</p>
   <div class="scroller"><table><thead><tr><th>Produit</th><th>Dernier prix</th><th>Stock</th><th>Variation du signal</th><th>Seuil</th><th>Action proposée</th><th>Gain si retour à la moyenne</th><th>Justification</th></tr></thead><tbody id="signals"></tbody></table></div>
 </section>
 <section class="panel" id="market-panel" hidden>
