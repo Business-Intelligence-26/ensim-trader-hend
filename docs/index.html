@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ENSIM Trader | Hend Zormati</title>
 <link rel="stylesheet" href="trader.css?v=seuil-adaptatif">
-<script src="trader.js?v=limite-marche" defer></script>
+<script src="trader.js?v=textes-courts" defer></script>
 </head>
 <body>
 <main>
@@ -24,8 +24,7 @@
 <section class="panel">
   <h2>Recommandation par produit</h2>
   <p id="holding-state" aria-live="polite"></p>
-  <p><strong>Signal.</strong> Acheter sous la moyenne des 12 derniers ticks, vendre au-dessus et conserver si l’écart est inférieur au seuil (0,5 à 3 % selon les mouvements du produit).<br>
-  <strong>Quantité.</strong> Un écart de 5 % donne un ordre d’environ 10 unités. Les achats sont limités par une réserve de trésorerie de 50 au prix connu, et les ventes préservent 700 unités par produit. Le marché plafonne chaque ordre à 100 unités.</p>
+  <p><strong>Signal.</strong> Acheter sous la moyenne des 12 derniers ticks, vendre au-dessus et conserver si l’écart est inférieur au seuil (0,5 à 3 % selon les mouvements du produit).</p>
   <div class="scroller"><table><thead><tr><th>Produit</th><th>Dernier prix</th><th>Stock</th><th>Variation du signal</th><th>Seuil</th><th>Action proposée</th><th>Gain si retour à la moyenne</th><th>Justification</th></tr></thead><tbody id="signals"></tbody></table></div>
 </section>
 <section class="panel" id="market-panel" hidden>
@@ -38,7 +37,7 @@
   <canvas id="trend" role="img" aria-label="Prix observés et moyenne mobile sur 12 ticks"></canvas>
   <ul class="legend"><li><span class="raw-dot"></span>Prix observés</li><li><span class="average-dot"></span>Moyenne mobile sur 12 ticks</li></ul>
   <p>Compare le dernier prix à la moyenne mobile sur 12 ticks : en dessous, c’est un signal d’achat potentiel ; au-dessus, un signal de vente potentiel.<br>
-  Le signal se déclenche seulement si l’écart atteint le seuil du produit. Le filtre de période change l’affichage du graphique, tandis que le calcul conserve sa fenêtre de 12 ticks.</p>
+  Le signal se déclenche seulement si l’écart atteint le seuil du produit.</p>
 </section>
 <section class="panel">
   <h2>Historique des décisions publiées</h2>

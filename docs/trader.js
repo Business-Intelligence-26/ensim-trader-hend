@@ -64,7 +64,7 @@ function showSignals(holdings) {
   byId("action").textContent = actions.join(" / ") || "Conserver les positions";
   byId("cash-kpi").textContent = number(holdings.money);
   byId("value-kpi").textContent = number(value);
-  byId("holding-state").textContent = "Positions réelles chargées. Valeur calculée au dernier prix observé.";
+  byId("holding-state").textContent = "";
 }
 
 function drawChart(id, history, datasets, suffix = "") {
